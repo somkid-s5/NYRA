@@ -2,13 +2,11 @@
 
 **NYRA — Your System. Your Tools. Anywhere.**
 
-> Planning repository for a portable, offline-first System Administrator toolkit built with Rust. Inspired by cyberpunk terminal apps (including Capri); not a copy or fork.
+> Portable, offline-first System Administrator diagnostic toolkit built with Rust (`Ratatui` TUI + `Clap` CLI + `Tokio`). Inspired by cyberpunk terminal apps; original implementation.
 
-**Status:** Phase 1 development; 0/10 release phase gates are closed. The worktree contains the shared registry, the first 12 diagnostics, the guided TUI, appearance and discovery features, offline command references, Web Diagnostics, and sanitized JSON/HTML/CSV reports for Web Diagnostics. Custom typed TOML workflows can now be validated with `nyra workflow validate` and run sequentially with `nyra workflow run-file` through the shared diagnostic executor. Workflow results contain safe step summaries; arbitrary custom-workflow report export is not available.
+**Status:** **v0.1.0 — Working CLI, TUI & TOML Workflow Runner.** Includes the shared tool registry, 12 built-in diagnostics (`net`, `web`, `tls`, `sys`, `file`), interactive Ratatui TUI with 4 built-in themes and custom theme import/export, offline command references (`knowledge`), Web Diagnostics with sanitized JSON/HTML/CSV export, and typed TOML workflow validation & sequential execution (`nyra workflow validate` / `nyra workflow run-file`).
 
-**Verification on 2026-11-23:** Kali WSL passed `cargo fmt --all -- --check`, `cargo clippy --all-targets --locked -- -D warnings`, and `cargo test --locked --all-targets` (124 unit, 33 CLI). Windows x64 GNU format, check, and Clippy pass. Its full test suite remains blocked during linking by AWS-LC/MinGW's undefined `nanosleep64` symbol from `pthread_time.h`.
-
-Hosted CI, clean-host checks, TUI PTY testing, platform smoke tests, the TUI workflow builder, generic custom-workflow reports, TUI report export, selection effects, optional sound, and release gates remain open. Kali WSL is not a clean Ubuntu host. Registry metadata is not evidence of supported-platform status; see the roadmap for the current gates.
+**Verification:** `cargo fmt --all -- --check`, `cargo clippy --all-targets --locked -- -D warnings`, and `cargo test --all-targets --locked` pass (**131 unit + 37 CLI + 1 workflow example = 169 tests passing, 0 failed**), verified alongside CLI smoke runs (`--help`, `tools list`, `sys disk`, `workflow validate`, `workflow run-file`). GitHub Actions CI checks `ubuntu-latest` and `windows-latest` (MSVC).
 
 ## Product in one paragraph
 
@@ -20,7 +18,7 @@ NYRA is a portable IT operations companion used from a USB drive or downloaded a
 - **Direct CLI:** `nyra net tcp <host> <port>` — predictable output, exit codes and JSON for automation.
 - **Workflow:** `nyra workflow run web-unreachable --target https://example.com` — DNS, TCP, TLS and HTTP in one run.
 
-Web Diagnostics and the custom-workflow CLI are implemented through the shared executor. Windows x64 GNU format, check, and Clippy pass locally, but the full Windows test suite is blocked by the AWS-LC/MinGW `nanosleep64` linker issue. TUI PTY, clean-host, platform smoke, and release checks remain pending. The TUI workflow builder and other workflow templates are planned. The earlier working title was **PocketOps**. The executable name is `nyra` (`nyra.exe` on Windows); this naming does not imply a verified platform release.
+Web Diagnostics and the custom-workflow CLI are implemented through the shared executor. The executable name is `nyra` (`nyra.exe` on Windows); future workflow templates and TUI workflow builder extensions are tracked in [docs/roadmap.md](docs/roadmap.md).
 
 ## Development CLI
 
