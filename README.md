@@ -4,7 +4,7 @@
 
 **Your System. Your Tools. Anywhere.**
 
-![NYRA project cover](https://raw.githubusercontent.com/somkid-s5/portfolio-site/07f798eae932ed1cb2163a86c2191651b59287e2/public/work/nyra.png)
+![NYRA product cover — design mockup](assets/readme/cover.svg)
 
 ![Rust](https://img.shields.io/badge/Rust-CLI%20%26%20TUI-dea584?logo=rust)
 ![Ratatui](https://img.shields.io/badge/Ratatui-Terminal_UI-222222)
@@ -34,7 +34,7 @@ Web Diagnostics and the custom-workflow CLI are implemented through the shared e
 
 ## Product preview
 
-The cover is portfolio artwork. These are repository design mockups, not captures of a live terminal session:
+The cover incorporates a repository design mockup, not a live terminal capture. These are repository design mockups, not captures of a live terminal session:
 
 | Cyber Cyan | Neo Tokyo |
 | :---: | :---: |
