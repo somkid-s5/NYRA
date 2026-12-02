@@ -229,7 +229,9 @@ fn serve_once_with_timeout(
                 Err(err) => panic!("accept failed: {err}"),
             }
         };
+        let _ = stream.set_nonblocking(false);
         let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
         let mut request = [0_u8; 2048];
         let _ = stream.read(&mut request);
         let _ = stream.write_all(response);
