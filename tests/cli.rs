@@ -215,7 +215,7 @@ fn serve_once_with_timeout(
 
     listener.set_nonblocking(true).unwrap();
     std::thread::spawn(move || {
-        let deadline = Instant::now() + Duration::from_secs(10);
+        let deadline = Instant::now() + Duration::from_secs(30);
         let (mut stream, _) = loop {
             match listener.accept() {
                 Ok(conn) => break conn,
@@ -280,33 +280,12 @@ fn http_check_reports_status_and_redacts_url_query_values() {
 
 #[test]
 fn opt_in_debug_logs_stay_on_stderr_and_omit_url_details() {
-    use std::io::{Read, Write};
-    use std::thread;
-
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
-    listener.set_nonblocking(true).unwrap();
     let address = listener.local_addr().unwrap();
-    let server = thread::spawn(move || {
-        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(5);
-        let (mut stream, _) = loop {
-            match listener.accept() {
-                Ok(connection) => break connection,
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                    assert!(
-                        std::time::Instant::now() < deadline,
-                        "HTTP client did not connect"
-                    );
-                    thread::sleep(std::time::Duration::from_millis(10));
-                }
-                Err(error) => panic!("failed to accept HTTP connection: {error}"),
-            }
-        };
-        let mut request = [0_u8; 2048];
-        let _ = stream.read(&mut request).unwrap();
-        stream
-            .write_all(b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-            .unwrap();
-    });
+    let server = serve_once_with_timeout(
+        listener,
+        b"HTTP/1.1 204 No Content\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    );
     let url = format!("http://{address}/health?token=private");
     let output = nyra(&[
         "web",

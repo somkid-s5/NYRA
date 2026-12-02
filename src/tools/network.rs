@@ -325,10 +325,11 @@ fn request_client(
     peer: Option<SocketAddr>,
 ) -> Result<Client, RunError> {
     let mut builder = Client::builder()
+        .no_proxy()
         .redirect(Policy::none())
         .timeout(Duration::from_secs(timeout_seconds));
     if let (Some(host), Some(peer)) = (host, peer) {
-        builder = builder.no_proxy().resolve_to_addrs(host, &[peer]);
+        builder = builder.resolve_to_addrs(host, &[peer]);
     }
     builder.build().map_err(|_| RunError::HttpClientFailed)
 }
