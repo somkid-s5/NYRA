@@ -206,21 +206,44 @@ fn local_interfaces_are_structured_and_reported_without_network_probes() {
     assert!(json["data"]["interfaces"].is_array());
 }
 
+fn serve_once_with_timeout(
+    listener: TcpListener,
+    response: &'static [u8],
+) -> std::thread::JoinHandle<()> {
+    use std::io::{ErrorKind, Read, Write};
+    use std::time::{Duration, Instant};
+
+    listener.set_nonblocking(true).unwrap();
+    std::thread::spawn(move || {
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let (mut stream, _) = loop {
+            match listener.accept() {
+                Ok(conn) => break conn,
+                Err(err) if err.kind() == ErrorKind::WouldBlock => {
+                    assert!(
+                        Instant::now() < deadline,
+                        "timed out waiting for HTTP test request"
+                    );
+                    std::thread::sleep(Duration::from_millis(10));
+                }
+                Err(err) => panic!("accept failed: {err}"),
+            }
+        };
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+        let mut request = [0_u8; 2048];
+        let _ = stream.read(&mut request);
+        let _ = stream.write_all(response);
+    })
+}
+
 #[test]
 fn http_server_error_is_a_completed_negative_finding() {
-    use std::io::{Read, Write};
-    use std::thread;
-
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let address = listener.local_addr().unwrap();
-    let server = thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        let mut request = [0_u8; 2048];
-        let _ = stream.read(&mut request).unwrap();
-        stream
-            .write_all(b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-            .unwrap();
-    });
+    let server = serve_once_with_timeout(
+        listener,
+        b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    );
     let url = format!("http://{address}/health");
     let output = nyra(&["web", "check", &url, "--output", "json"]);
     server.join().unwrap();
@@ -234,19 +257,12 @@ fn http_server_error_is_a_completed_negative_finding() {
 
 #[test]
 fn http_check_reports_status_and_redacts_url_query_values() {
-    use std::io::{Read, Write};
-    use std::thread;
-
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let address = listener.local_addr().unwrap();
-    let server = thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        let mut request = [0_u8; 2048];
-        let _ = stream.read(&mut request).unwrap();
-        stream
-            .write_all(b"HTTP/1.1 204 No Content\r\nServer: nyra-test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-            .unwrap();
-    });
+    let server = serve_once_with_timeout(
+        listener,
+        b"HTTP/1.1 204 No Content\r\nServer: nyra-test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    );
     let url = format!("http://{address}/health?token=private");
     let output = nyra(&["web", "check", &url, "--output", "json"]);
     server.join().unwrap();
@@ -315,19 +331,12 @@ fn opt_in_debug_logs_stay_on_stderr_and_omit_url_details() {
 
 #[test]
 fn http_redirect_destination_is_redacted_and_not_followed() {
-    use std::io::{Read, Write};
-    use std::thread;
-
     let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
     let address = listener.local_addr().unwrap();
-    let server = thread::spawn(move || {
-        let (mut stream, _) = listener.accept().unwrap();
-        let mut request = [0_u8; 2048];
-        let _ = stream.read(&mut request).unwrap();
-        stream
-            .write_all(b"HTTP/1.1 302 Found\r\nLocation: /destination?token=private#section\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
-            .unwrap();
-    });
+    let server = serve_once_with_timeout(
+        listener,
+        b"HTTP/1.1 302 Found\r\nLocation: /destination?token=private#section\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+    );
     let url = format!("http://{address}/start");
     let output = nyra(&["web", "check", &url, "--output", "json"]);
     server.join().unwrap();
