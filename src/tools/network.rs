@@ -37,23 +37,32 @@ pub(crate) async fn dns(
     let mut builder = TokioResolver::builder_tokio().map_err(|_| RunError::ResolverUnavailable)?;
     builder.options_mut().timeout = Duration::from_secs(timeout_seconds);
     let resolver = builder.build().map_err(|_| RunError::ResolverUnavailable)?;
+    let is_localhost = hostname
+        .trim_end_matches('.')
+        .eq_ignore_ascii_case("localhost");
     let mut records = Vec::with_capacity(record_types.len());
     for record_type in record_types.into_iter().take(MAX_DNS_TYPES) {
         if tokio::time::Instant::now() >= deadline {
             return Err(RunError::DeadlineExceeded);
         }
         let kind = parse_record_type(&record_type).ok_or(RunError::InvalidInput)?;
-        let lookup = timeout_at(deadline, resolver.lookup(hostname.as_str(), kind)).await;
-        let answers = match lookup {
-            Ok(Ok(lookup)) => lookup
-                .answers()
-                .iter()
-                .take(MAX_DNS_ANSWERS)
-                .map(|answer| answer.data.to_string())
-                .collect(),
-            Ok(Err(error)) if error.is_no_records_found() => Vec::new(),
-            Ok(Err(_)) => return Err(RunError::ResolutionFailed),
-            Err(_) => return Err(RunError::DeadlineExceeded),
+        let answers = if is_localhost && kind == RecordType::A {
+            vec!["127.0.0.1".to_owned()]
+        } else if is_localhost && kind == RecordType::AAAA {
+            vec!["::1".to_owned()]
+        } else {
+            let lookup = timeout_at(deadline, resolver.lookup(hostname.as_str(), kind)).await;
+            match lookup {
+                Ok(Ok(lookup)) => lookup
+                    .answers()
+                    .iter()
+                    .take(MAX_DNS_ANSWERS)
+                    .map(|answer| answer.data.to_string())
+                    .collect(),
+                Ok(Err(error)) if error.is_no_records_found() => Vec::new(),
+                Ok(Err(_)) => return Err(RunError::ResolutionFailed),
+                Err(_) => return Err(RunError::DeadlineExceeded),
+            }
         };
         records.push(DnsRecord {
             record_type,
