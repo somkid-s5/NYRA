@@ -1,18 +1,30 @@
+<div align="center">
+
 # NYRA
 
-**NYRA — Your System. Your Tools. Anywhere.**
+**Your System. Your Tools. Anywhere.**
+
+![NYRA project cover](https://raw.githubusercontent.com/somkid-s5/portfolio-site/07f798eae932ed1cb2163a86c2191651b59287e2/public/work/nyra.png)
+
+![Rust](https://img.shields.io/badge/Rust-CLI%20%26%20TUI-dea584?logo=rust)
+![Ratatui](https://img.shields.io/badge/Ratatui-Terminal_UI-222222)
+![Tokio](https://img.shields.io/badge/Tokio-Async-222222)
+
+</div>
+
+## Overview
 
 > Portable, offline-first System Administrator diagnostic toolkit built with Rust (`Ratatui` TUI + `Clap` CLI + `Tokio`). Inspired by cyberpunk terminal apps; original implementation.
 
 **Status:** **v0.1.0 — Working CLI, TUI & TOML Workflow Runner.** Includes the shared tool registry, 12 built-in diagnostics (`net`, `web`, `tls`, `sys`, `file`), interactive Ratatui TUI with 4 built-in themes and custom theme import/export, offline command references (`knowledge`), Web Diagnostics with sanitized JSON/HTML/CSV export, and typed TOML workflow validation & sequential execution (`nyra workflow validate` / `nyra workflow run-file`).
 
-**Verification:** `cargo fmt --all -- --check`, `cargo clippy --all-targets --locked -- -D warnings`, and `cargo test --all-targets --locked` pass (**131 unit + 37 CLI + 1 workflow example = 169 tests passing, 0 failed**), verified alongside CLI smoke runs (`--help`, `tools list`, `sys disk`, `workflow validate`, `workflow run-file`). GitHub Actions CI checks `ubuntu-latest` and `windows-latest` (MSVC).
+**Verification:** Run the checks below locally and consult [GitHub Actions](https://github.com/somkid-s5/NYRA/actions) for current CI results. Recent changes include direct HTTP probes bypassing system proxies, local A/AAAA localhost resolution, and Windows CLI timeout fixes. GitHub Actions CI checks `ubuntu-latest` and `windows-latest` (MSVC).
 
-## Product in one paragraph
+## Product overview
 
 NYRA is a portable IT operations companion used from a USB drive or downloaded as a platform-specific release. It combines a fast interactive terminal UI (TUI), a script-friendly direct CLI, diagnostic workflows, and an offline command knowledge base. Users search *what they want to inspect* (including curated English aliases) without needing to remember a command. Built-in Rust diagnostics are preferred; optional external or remote adapters are capability-gated. No AI account or network backend is required for core use.
 
-## The three modes
+## Features: three modes
 
 - **Interactive:** `nyra` — browse/search tools, edit validated inputs, run and inspect results in a Ratatui UI.
 - **Direct CLI:** `nyra net tcp <host> <port>` — predictable output, exit codes and JSON for automation.
@@ -20,7 +32,21 @@ NYRA is a portable IT operations companion used from a USB drive or downloaded a
 
 Web Diagnostics and the custom-workflow CLI are implemented through the shared executor. The executable name is `nyra` (`nyra.exe` on Windows); future workflow templates and TUI workflow builder extensions are tracked in [docs/roadmap.md](docs/roadmap.md).
 
-## Development CLI
+## Product preview
+
+The cover is portfolio artwork. These are repository design mockups, not captures of a live terminal session:
+
+| Cyber Cyan | Neo Tokyo |
+| :---: | :---: |
+| ![Cyber Cyan mockup](assets/mockups/nyra-cyber-cyan.png) | ![Neo Tokyo mockup](assets/mockups/nyra-neo-tokyo.png) |
+| **Acid Grid** | **Crimson Noir** |
+| ![Acid Grid mockup](assets/mockups/nyra-acid-grid.png) | ![Crimson Noir mockup](assets/mockups/nyra-crimson-noir.png) |
+
+## Tech stack
+
+Rust, Clap, Ratatui, Tokio and TOML; Windows and Linux CI targets.
+
+## Local development
 
 With a stable Rust toolchain and a platform linker installed, run:
 
