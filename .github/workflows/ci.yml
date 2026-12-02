@@ -19,4 +19,16 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
       - run: cargo +stable fmt --all -- --check
       - run: cargo +stable clippy --all-targets --locked -- -D warnings
-      - run: cargo +stable test --all-targets --locked -- --nocapture
+      - name: Run cargo test with failure annotations
+        shell: bash
+        run: |
+          set +e
+          cargo +stable test --all-targets --locked -- --nocapture > test-output.log 2>&1
+          rc=$?
+          cat test-output.log
+          if [ "$rc" -ne 0 ]; then
+            grep -E "FAILED|panicked at|assertion|left:|right:|thread '.*' panicked" test-output.log | head -n 15 | while IFS= read -r line; do
+              echo "::error::${line}"
+            done
+          fi
+          exit "$rc"
