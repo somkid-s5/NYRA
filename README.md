@@ -40,6 +40,12 @@ The cover and following concept previews use repository design mockups, not capt
 | **Acid Grid** | **Crimson Noir** |
 | ![Acid Grid mockup](assets/mockups/nyra-acid-grid.png) | ![Crimson Noir mockup](assets/mockups/nyra-crimson-noir.png) |
 
+## Architecture
+
+![NYRA diagnostic architecture](assets/diagrams/nyra-architecture.svg)
+
+The CLI, TUI and workflow runner use the shared tool registry and executor. See [architecture and contracts](docs/architecture.md) for implementation boundaries.
+
 ## Tech stack
 
 Rust 1.95 or newer (edition 2024), Clap 4.5, Ratatui 0.30, Crossterm 0.29, Tokio and TOML; Windows and Linux CI targets.
