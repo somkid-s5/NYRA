@@ -6,6 +6,8 @@
 
 [![NYRA Ops Toolkit cover featuring the live Cyber Cyan terminal](assets/readme/cover.svg)](#screenshots)
 
+[![Interactive Web Simulator](https://img.shields.io/badge/Web_Simulator-demo--nyra.smart--th.com-00E5FF?style=for-the-badge&logoColor=000)](https://demo-nyra.smart-th.com)
+
 ![Rust](https://img.shields.io/badge/Rust-CLI%20%26%20TUI-dea584?logo=rust)
 ![Ratatui](https://img.shields.io/badge/Ratatui-Terminal_UI-222222)
 ![Tokio](https://img.shields.io/badge/Tokio-Async-222222)
@@ -29,6 +31,11 @@ NYRA is a portable IT operations companion used from a USB drive or downloaded a
 - **Workflow:** `nyra workflow run web-unreachable --target https://example.com` — DNS, TCP, TLS and HTTP in one run.
 
 Web Diagnostics and the custom-workflow CLI are implemented through the shared executor. The executable name is `nyra` (`nyra.exe` on Windows); future workflow templates and TUI workflow builder extensions are tracked in [docs/roadmap.md](docs/roadmap.md).
+
+## Interactive Web Simulator
+
+- **Live URL:** [https://demo-nyra.smart-th.com](https://demo-nyra.smart-th.com) (hosted on Cloudflare Workers from `web-demo/`).
+- **Features:** Browser-based simulator replicating NYRA's Ratatui TUI (all 4 built-in themes: Cyber Cyan, Neo Tokyo, Acid Grid, Crimson Noir), 12 diagnostic tools with JSON/HTML/CSV report export previews, Direct CLI command console with presets, and Offline Knowledge Cards — no local Rust install required.
 
 ## Screenshots
 
