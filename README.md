@@ -16,11 +16,9 @@
 
 > Portable, offline-first System Administrator diagnostic toolkit built with Rust (`Ratatui` TUI + `Clap` CLI + `Tokio`). Inspired by cyberpunk terminal apps; original implementation.
 
-**Status:** **v0.1.0 — Working CLI, TUI & TOML Workflow Runner.** Includes the shared tool registry, 12 built-in diagnostics (`net`, `web`, `tls`, `sys`, `file`), interactive Ratatui TUI with 4 built-in themes and custom theme import/export, offline command references (`knowledge`), Web Diagnostics with sanitized JSON/HTML/CSV export, and typed TOML workflow validation & sequential execution (`nyra workflow validate` / `nyra workflow run-file`).
+**Status:** **v0.1.0-dev — Working CLI, TUI & TOML Workflow Runner.** Includes the shared tool registry, 12 built-in diagnostics (`net`, `web`, `tls`, `sys`, `file`), interactive Ratatui TUI with 4 built-in themes and custom theme import/export, offline command references (`knowledge`), Web Diagnostics with sanitized JSON/HTML/CSV export, and typed TOML workflow validation & sequential execution (`nyra workflow validate` / `nyra workflow run-file`).
 
 **Verification:** Run the checks below locally and consult [GitHub Actions](https://github.com/somkid-s5/NYRA/actions) for current CI results. Recent changes include direct HTTP probes bypassing system proxies, local A/AAAA localhost resolution, and Windows CLI timeout fixes. GitHub Actions CI checks `ubuntu-latest` and `windows-latest` (MSVC).
-
-## Product overview
 
 NYRA is a portable IT operations companion used from a USB drive or downloaded as a platform-specific release. It combines a fast interactive terminal UI (TUI), a script-friendly direct CLI, diagnostic workflows, and an offline command knowledge base. Users search *what they want to inspect* (including curated English aliases) without needing to remember a command. Built-in Rust diagnostics are preferred; optional external or remote adapters are capability-gated. No AI account or network backend is required for core use.
 
@@ -34,7 +32,7 @@ Web Diagnostics and the custom-workflow CLI are implemented through the shared e
 
 ## Product preview
 
-The cover incorporates a repository design mockup, not a live terminal capture. These are repository design mockups, not captures of a live terminal session:
+The cover and following concept previews use repository design mockups, not captures of a live terminal session:
 
 | Cyber Cyan | Neo Tokyo |
 | :---: | :---: |
@@ -44,11 +42,11 @@ The cover incorporates a repository design mockup, not a live terminal capture. 
 
 ## Tech stack
 
-Rust, Clap, Ratatui, Tokio and TOML; Windows and Linux CI targets.
+Rust 1.95 or newer (edition 2024), Clap 4.5, Ratatui 0.30, Crossterm 0.29, Tokio and TOML; Windows and Linux CI targets.
 
 ## Local development
 
-With a stable Rust toolchain and a platform linker installed, run:
+With a Rust toolchain meeting [Cargo.toml](Cargo.toml) and a platform linker installed, run:
 
 ```sh
 cargo build --locked
@@ -138,9 +136,9 @@ NYRA is distributed under the [MIT License](LICENSE).
 
 These are **SVG-derived PNG concept previews** of a planned terminal UI, not captures of running code or the original chat-generated raster designs. See [image provenance](assets/mockups/ORIGINALS_NOTICE.md).
 
-## Initial instruction for Codex Cloud
+## Developer handoff
 
-Open [docs/CODEX_START_HERE.md](docs/CODEX_START_HERE.md), then read [AGENTS.md](AGENTS.md). Start with **Phase 0 validation and Phase 1 Rust skeleton**, preserving the contracts and creating tests before claiming a feature works.
+See [AGENTS.md](AGENTS.md) and the [roadmap](docs/roadmap.md) for current development boundaries. Historical Phase 0/1 starter tasks remain in the docs for traceability; they are not the current implementation status.
 
 ## Credits & boundaries
 
