@@ -4,7 +4,7 @@
 
 **Your System. Your Tools. Anywhere.**
 
-![NYRA running in a Linux terminal with the Cyber Cyan theme](assets/readme/screenshots/cyber-cyan.png)
+[![NYRA Ops Toolkit cover featuring the live Cyber Cyan terminal](assets/readme/cover.svg)](#screenshots)
 
 ![Rust](https://img.shields.io/badge/Rust-CLI%20%26%20TUI-dea584?logo=rust)
 ![Ratatui](https://img.shields.io/badge/Ratatui-Terminal_UI-222222)
