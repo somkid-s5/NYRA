@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NYRA v0.1.0 — Interactive CLI &amp; Ratatui TUI Simulator</title>
+  <style>
+    :root {
+      --bg: #071b22;
+      --surface: #0a3342;
+      --fg: #d8f7ff;
+      --muted: #73a0ad;
+      --primary: #00e5ff;
+      --accent: #ff39c6;
+      --border: #176070;
+      --selection: #10404b;
+      --success: #44e28f;
+      --warning: #f5e634;
+      --error: #ff5d64;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s, color 0.2s;
+    }
+    .demo-banner {
+      background: rgba(16, 185, 129, 0.14);
+      border-bottom: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 8px 16px;
+      font-size: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .demo-banner a { color: var(--primary); text-decoration: underline; }
+    .dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 999px;
+      background: var(--success); margin-right: 6px; animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+    header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 18px; color: var(--primary); letter-spacing: 0.08em; }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .tabs, .themes { display: flex; gap: 6px; flex-wrap: wrap; }
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      padding: 6px 10px;
+      transition: all 0.15s;
+    }
+    button:hover { border-color: var(--primary); }
+    button.active {
+      background: var(--primary);
+      color: var(--bg);
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    button.accent-btn {
+      background: var(--accent);
+      color: #06080a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    main {
+      flex: 1;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .panel-title {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.22);
+    }
+    .tui-grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 14px;
+      min-height: 520px;
+    }
+    @media (max-width: 860px) {
+      .tui-grid { grid-template-columns: 1fr; }
+    }
+    .search-box {
+      width: 100%;
+      padding: 8px 10px;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--primary); }
+    .tool-list {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    .tool-item {
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+    .tool-item:hover { background: var(--selection); }
+    .tool-item.selected {
+      background: var(--selection);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .cat-pill {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--accent);
+    }
+    .runner-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .output-pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      min-height: 260px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .cli-terminal {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .cli-log {
+      flex: 1;
+      overflow-y: auto;
+      max-height: 360px;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+    .cli-prompt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .cli-prompt span { color: var(--primary); font-weight: 700; }
+    .cli-prompt input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .k-card {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .k-cmd {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--primary);
+      overflow-x: auto;
+    }
+    .hidden { display: none !important; }
+    .ok { color: var(--success); }
+    .warn { color: var(--warning); }
+    .err { color: var(--error); }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="demo-banner">
+    <div><span class="dot"></span><strong>Interactive Web Simulator</strong> · Models NYRA v0.1.0 (Rust Clap CLI + Ratatui TUI + TOML Workflow Runner)</div>
+    <div style="display:flex;gap:12px;">
+      <a href="https://www.smart-th.com" target="_blank" rel="noopener noreferrer">Portfolio</a>
+      <a href="https://github.com/somkid-s5/NYRA" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>NYRA // v0.1.0</h1>
+      <span>Your System. Your Tools. Anywhere.</span>
+    </div>
+    <div class="controls">
+      <div class="tabs" role="tablist">
+        <button id="tab-tui" class="active" onclick="switchMode('tui')">1. Ratatui TUI</button>
+        <button id="tab-cli" onclick="switchMode('cli')">2. Direct CLI</button>
+        <button id="tab-knowledge" onclick="switchMode('knowledge')">3. Knowledge Base</button>
+      </div>
+      <div class="themes" aria-label="Built-in themes">
+        <button data-theme="cyber-cyan" class="active" onclick="setTheme('cyber-cyan')">Cyber Cyan</button>
+        <button data-theme="neo-tokyo" onclick="setTheme('neo-tokyo')">Neo Tokyo</button>
+        <button data-theme="acid-grid" onclick="setTheme('acid-grid')">Acid Grid</button>
+        <button data-theme="crimson-noir" onclick="setTheme('crimson-noir')">Crimson Noir</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- MODE 1: RATATUI TUI -->
+    <section id="view-tui" class="tui-grid">
+      <div class="panel">
+        <div class="panel-title">
+          <span>TOOL REGISTRY (12 BUILT-IN)</span>
+          <span class="muted">Offline-First</span>
+        </div>
+        <div style="padding:10px 10px 0;">
+          <input id="tui-search" class="search-box" placeholder="Search tools or aliases (e.g. port, cert, disk)..." oninput="renderToolList()" />
+        </div>
+        <div id="tool-list" class="tool-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span id="tui-selected-title">net.tcp — TCP Port Reachability</span>
+          <span id="tui-exit-code" class="ok">EXIT 0</span>
+        </div>
+        <div class="runner-body">
+          <div id="tui-desc" class="muted" style="font-size:12px;"></div>
+          <div class="input-row">
+            <input id="tui-arg" class="search-box" style="flex:1;min-width:220px;" placeholder="Target host, URL, or path" />
+            <select id="tui-format" class="search-box" style="width:130px;">
+              <option value="text">--output text</option>
+              <option value="json">--output json</option>
+              <option value="html">--report-html</option>
+              <option value="csv">--report-csv</option>
+            </select>
+            <button class="accent-btn" onclick="runSelectedTool()">Run Diagnostic</button>
+          </div>
+          <div id="tui-output" class="output-pre"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 2: DIRECT CLI -->
+    <section id="view-cli" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="chips">
+        <button onclick="runCliPreset('nyra --help')">nyra --help</button>
+        <button onclick="runCliPreset('nyra tools list')">nyra tools list</button>
+        <button onclick="runCliPreset('nyra net tcp 10.10.1.11 443 --output json')">nyra net tcp ... --output json</button>
+        <button onclick="runCliPreset('nyra tls inspect smart-th.com')">nyra tls inspect smart-th.com</button>
+        <button onclick="runCliPreset('nyra sys disk')">nyra sys disk</button>
+        <button onclick="runCliPreset('nyra workflow run web-unreachable --target https://smart-th.com')">nyra workflow run web-unreachable</button>
+        <button onclick="runCliPreset('nyra workflow run-file examples/workflows/local-system-health.toml')">nyra workflow run-file</button>
+        <button onclick="runCliPreset('nyra theme set neo-tokyo')">nyra theme set neo-tokyo</button>
+        <button onclick="runCliPreset('clear')">clear</button>
+      </div>
+      <div class="cli-terminal">
+        <div id="cli-log" class="cli-log"></div>
+        <div class="cli-prompt">
+          <span>nyra&gt;</span>
+          <input id="cli-input" placeholder="Type a command (try: nyra --help, nyra tools list, nyra sys disk)..." onkeydown="handleCliKey(event)" />
+        </div>
+      </div>
+    </section>
+
+    <!-- MODE 3: KNOWLEDGE BASE -->
+    <section id="view-knowledge" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="panel" style="padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+        <input id="kb-search" class="search-box" style="max-width:420px;" placeholder="Search offline knowledge cards (e.g. port, disk, oracle, tls)..." oninput="renderKnowledge()" />
+        <span class="muted" style="font-size:11px;">Reference only — NYRA displays command text and never auto-executes it.</span>
+      </div>
+      <div id="kb-grid" class="cards-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const THEMES = {
+      "cyber-cyan": { bg:"#071b22", surface:"#0a3342", fg:"#d8f7ff", muted:"#73a0ad", primary:"#00e5ff", accent:"#ff39c6", border:"#176070", selection:"#10404b", success:"#44e28f", warning:"#f5e634", error:"#ff5d64" },
+      "neo-tokyo":  { bg:"#1a082c", surface:"#25103a", fg:"#f2e7ff", muted:"#b299c6", primary:"#a855f7", accent:"#ff35a7", border:"#693d86", selection:"#381b52", success:"#66e0a4", warning:"#ffb350", error:"#ff5c82" },
+      "acid-grid":  { bg:"#0b1712", surface:"#132c1f", fg:"#e8ffe2", muted:"#99b894", primary:"#b5ff00", accent:"#00e5e5", border:"#487539", selection:"#1f4429", success:"#8cff39", warning:"#f5e634", error:"#ff5a4b" },
+      "crimson-noir":{ bg:"#190810", surface:"#330f1e", fg:"#ffe6ee", muted:"#be8fa0", primary:"#ff285d", accent:"#bb6bd9", border:"#6f2d43", selection:"#431627", success:"#50dc8f", warning:"#ffbe5a", error:"#ff285d" }
+    };
+
+    const TOOLS = [
+      { id:"net.tcp", cat:"net", title:"TCP Port Reachability", defaultArg:"10.10.1.11:443", desc:"Tests TCP socket handshake within bounded timeout (nyra net tcp).", run:(arg)=>({ code:0, text:`[PASS] TCP ${arg} reachable\n  rtt_ms      : 1.84 ms\n  local_addr  : 10.10.1.50:54120\n  timeout_sec : 5` }) },
+      { id:"net.dns", cat:"net", title:"DNS Record Lookup", defaultArg:"smart-th.com", desc:"Resolves A / AAAA records using system resolver (nyra net dns).", run:(arg)=>({ code:0, text:`[PASS] DNS A/AAAA for ${arg}\n  A     : 216.198.79.1\n  AAAA  : 2606:4700:3031::6815:1001\n  ttl   : 300s` }) },
+      { id:"net.ping", cat:"net", title:"ICMP Reachability", defaultArg:"10.10.5.10", desc:"Checks host latency and packet loss (nyra net ping).", run:(arg)=>({ code:0, text:`[PASS] PING ${arg}\n  packets : 4 sent, 4 received (0% loss)\n  rtt_avg : 0.42 ms` }) },
+      { id:"net.interfaces", cat:"net", title:"Network Interfaces", defaultArg:"local", desc:"Lists active NICs, IPv4/IPv6 addresses, and MTU.", run:()=>({ code:0, text:`[PASS] Active Network Interfaces (3)\n  eth0   10.10.1.50/24   MTU 1500   UP\n  vmk0   10.10.2.50/24   MTU 9000   UP (vMotion)\n  lo     127.0.0.1/8     MTU 65536  UP` }) },
+      { id:"web.check", cat:"web", title:"HTTP Endpoint Probe", defaultArg:"https://smart-th.com", desc:"Checks HTTP status without following redirects or leaking query values.", run:(arg)=>({ code:0, text:`[PASS] HTTP GET ${arg}\n  status      : 200 OK\n  ttfb_ms     : 42 ms\n  redirects   : disabled (policy)` }) },
+      { id:"web.headers", cat:"web", title:"Security Header Audit", defaultArg:"https://www.smart-th.com", desc:"Inspects HSTS, X-Content-Type-Options, and Cache-Control headers.", run:(arg)=>({ code:0, text:`[PASS] Security Headers for ${arg}\n  strict-transport-security : max-age=63072000\n  x-content-type-options    : nosniff\n  x-frame-options           : SAMEORIGIN` }) },
+      { id:"tls.inspect", cat:"tls", title:"TLS Certificate Inspection", defaultArg:"smart-th.com", desc:"Validates certificate expiry, SANs, and TLS 1.3 handshake.", run:(arg)=>({ code:0, text:`[PASS] TLS Inspection for ${arg}:443\n  protocol    : TLSv1.3\n  issuer      : Let's Encrypt E6\n  valid_until : 2027-03-04 (89 days remaining)` }) },
+      { id:"tls.cert-chain", cat:"tls", title:"TLS Chain Verification", defaultArg:"demo-sysops.smart-th.com", desc:"Verifies full intermediate chain trust.", run:(arg)=>({ code:0, text:`[PASS] Chain Verified (2 certificates) for ${arg}\n  [0] CN=${arg}\n  [1] CN=E6, O=Let's Encrypt` }) },
+      { id:"sys.disk", cat:"sys", title:"Filesystem Disk Usage", defaultArg:"/", desc:"Checks mounted volumes and free capacity thresholds.", run:()=>({ code:0, text:`[PASS] Disk Volumes\n  /           18.4 GiB / 80.0 GiB (23% used)\n  /var/log     2.1 GiB / 40.0 GiB (5% used)\n  /oradata   412.0 GiB / 1.0 TiB  (41% used)` }) },
+      { id:"sys.memory", cat:"sys", title:"Memory & Swap Pressure", defaultArg:"local", desc:"Reports RAM available, buffers/cache, and swap usage.", run:()=>({ code:0, text:`[PASS] Memory Overview\n  total     : 64.0 GiB\n  used      : 24.6 GiB (38.4%)\n  available : 39.4 GiB\n  swap_used : 0.0 GiB` }) },
+      { id:"sys.uptime", cat:"sys", title:"Host Uptime & Load", defaultArg:"local", desc:"Displays OS uptime and 1/5/15-min load averages.", run:()=>({ code:0, text:`[PASS] System Uptime\n  uptime : 48 days, 11:24:09\n  load   : 0.42, 0.38, 0.35` }) },
+      { id:"file.hash", cat:"file", title:"SHA-256 Checksum", defaultArg:"nyra-v0.1.0-x86_64.zip", desc:"Computes deterministic SHA-256 digest for release verification.", run:(arg)=>({ code:0, text:`[PASS] SHA-256 (${arg})\n  digest : 9f84b2c7e1a03f4d88c2b1097d4e5a6f11082934c5e6f7a8b9c0d1e2f3a4b5c6` }) }
+    ];
+
+    const KNOWLEDGE = [
+      { id:"linux.find-large-files", title:"Find Large Files (>100MB)", cat:"Linux", cmd:"find /var -xdev -type f -size +100M -exec ls -lh {} + | sort -k5 -rh | head -n 20" },
+      { id:"net.check-listening-ports", title:"Check Listening TCP/UDP Ports", cat:"Network", cmd:"ss -tulnp | grep -E ':(80|443|1521|5432)\\b'" },
+      { id:"tls.verify-cert-expiry", title:"Verify Remote TLS Expiry", cat:"TLS", cmd:"openssl s_client -connect smart-th.com:443 -servername smart-th.com </dev/null 2>/dev/null | openssl x509 -noout -dates -subject" },
+      { id:"win.ad-replication-status", title:"AD Domain Controller Replication", cat:"Windows", cmd:"repadmin /replsummary && dcdiag /test:replications" },
+      { id:"oracle.listener-check", title:"Oracle 19c Listener & RMAN Check", cat:"Oracle", cmd:"lsnrctl status && rman target / <<< 'LIST BACKUP SUMMARY;'" },
+      { id:"vmware.esxi-path-check", title:"ESXi Multipath SAN Storage Check", cat:"VMware", cmd:"esxcli storage core path list | grep -E 'Runtime Name|State:'" }
+    ];
+
+    let selectedTool = TOOLS[0];
+    let cliHistory = [];
+    let historyIdx = -1;
+
+    function setTheme(id) {
+      const t = THEMES[id];
+      if (!t) return;
+      const r = document.documentElement.style;
+      Object.entries(t).forEach(([k, v]) => r.setProperty(`--${k}`, v));
+      document.querySelectorAll(".themes button").forEach(b => b.classList.toggle("active", b.dataset.theme === id));
+    }
+
+    function switchMode(mode) {
+      ["tui","cli","knowledge"].forEach(m => {
+        document.getElementById(`view-${m}`).classList.toggle("hidden", m !== mode);
+        document.getElementById(`tab-${m}`).classList.toggle("active", m === mode);
+      });
+      if (mode === "cli") document.getElementById("cli-input").focus();
+    }
+
+    function renderToolList() {
+      const q = document.getElementById("tui-search").value.trim().toLowerCase();
+      const el = document.getElementById("tool-list");
+      const filtered = TOOLS.filter(t => !q || t.id.includes(q) || t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q));
+      el.innerHTML = filtered.map(t => `
+        <div class="tool-item ${t.id === selectedTool.id ? 'selected' : ''}" onclick="selectTool('${t.id}')">
+          <span>${t.id}</span>
+          <span class="cat-pill">${t.cat}</span>
+        </div>
+      `).join("");
+    }
+
+    function selectTool(id) {
+      selectedTool = TOOLS.find(t => t.id === id) || TOOLS[0];
+      document.getElementById("tui-selected-title").textContent = `${selectedTool.id} — ${selectedTool.title}`;
+      document.getElementById("tui-desc").textContent = selectedTool.desc;
+      document.getElementById("tui-arg").value = selectedTool.defaultArg;
+      renderToolList();
+      runSelectedTool();
+    }
+
+    function runSelectedTool() {
+      const arg = document.getElementById("tui-arg").value.trim() || selectedTool.defaultArg;
+      const fmt = document.getElementById("tui-format").value;
+      const res = selectedTool.run(arg);
+      const exitEl = document.getElementById("tui-exit-code");
+      exitEl.textContent = `EXIT ${res.code}`;
+      exitEl.className = res.code === 0 ? "ok" : "err";
+
+      let out = res.text;
+      if (fmt === "json") {
+        out = JSON.stringify({ schema_version: 1, tool: selectedTool.id, status: "pass", exit_code: res.code, duration_ms: 14, summary: res.text.split("\n")[0] }, null, 2);
+      } else if (fmt === "html") {
+        out = `<!-- Sanitized NYRA HTML Export (<64 KiB, target redacted) -->\n<section class="nyra-report">\n  <h2>${selectedTool.id}</h2>\n  <p>Status: PASS (exit ${res.code})</p>\n</section>`;
+      } else if (fmt === "csv") {
+        out = `schema_version,tool_id,status,exit_code,duration_ms\n1,${selectedTool.id},pass,${res.code},14`;
+      }
+      document.getElementById("tui-output").textContent = out;
+    }
+
+    function appendCli(text, cls = "") {
+      const log = document.getElementById("cli-log");
+      const div = document.createElement("div");
+      if (cls) div.className = cls;
+      div.textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function execCli(raw) {
+      const cmd = raw.trim();
+      if (!cmd) return;
+      appendCli(`nyra> ${cmd}`, "ok");
+      const parts = cmd.split(/\s+/);
+      const args = parts[0] === "nyra" ? parts.slice(1) : parts;
+
+      if (args[0] === "clear") { document.getElementById("cli-log").innerHTML = ""; return; }
+      if (args[0] === "--help" || args[0] === "help") {
+        appendCli("NYRA v0.1.0 — Portable SysAdmin Diagnostic Toolkit\nUsage: nyra <COMMAND>\nCommands:\n  tools list                 List all 12 built-in diagnostics\n  net <tcp|dns|ping>         Run network diagnostics\n  web check <url>            Probe HTTP endpoint\n  tls inspect <host>         Inspect TLS certificate\n  sys <disk|memory|uptime>   Inspect system health\n  workflow <run|validate|run-file>\n  knowledge <list|search|show>\n  theme <list|set>           Switch cyberpunk TUI theme");
+        return;
+      }
+      if (args[0] === "tools" && args[1] === "list") {
+        appendCli(TOOLS.map(t => `  ${t.id.padEnd(16)} [${t.cat}] ${t.title}`).join("\n"));
+        return;
+      }
+      if (args[0] === "theme" && args[1] === "list") {
+        appendCli("Built-in themes: cyber-cyan, neo-tokyo, acid-grid, crimson-noir");
+        return;
+      }
+      if (args[0] === "theme" && args[1] === "set" && THEMES[args[2]]) {
+        setTheme(args[2]);
+        appendCli(`Active theme switched to '${args[2]}'.`);
+        return;
+      }
+      if (args[0] === "workflow" && args[1] === "run") {
+        const target = args.find((a, i) => args[i - 1] === "--target") || "https://smart-th.com";
+        appendCli(`[workflow: web-unreachable] target=${target}\n  [1/4] net.dns   PASS (3ms)\n  [2/4] net.tcp   PASS (2ms)\n  [3/4] tls.check PASS (18ms)\n  [4/4] web.check PASS (42ms · 200 OK)\nResult: ALL 4 STEPS PASSED (exit 0)`);
+        return;
+      }
+      if (args[0] === "workflow" && (args[1] === "validate" || args[1] === "run-file")) {
+        appendCli(`[TOML Workflow] examples/workflows/local-system-health.toml\n  validated: 3 typed steps\n  [1/3] sys.disk   PASS (23% used)\n  [2/3] sys.memory PASS (38.4% used)\n  [3/3] sys.uptime PASS (48d up)\nexit 0`);
+        return;
+      }
+      if (args[0] === "knowledge") {
+        if (args[1] === "list") { appendCli(KNOWLEDGE.map(k => `  ${k.id.padEnd(28)} ${k.title}`).join("\n")); return; }
+        const q = (args[2] || "").toLowerCase();
+        const matches = KNOWLEDGE.filter(k => k.id.includes(q) || k.title.toLowerCase().includes(q));
+        appendCli(matches.length ? matches.map(k => `${k.id}: ${k.cmd}`).join("\n") : "No matching knowledge card.");
+        return;
+      }
+
+      const toolId = args.length >= 2 ? `${args[0]}.${args[1]}` : "";
+      const tool = TOOLS.find(t => t.id === toolId);
+      if (tool) {
+        const targetArg = args[2] && !args[2].startsWith("--") ? args[2] : tool.defaultArg;
+        const res = tool.run(targetArg);
+        if (args.includes("--output") && args[args.indexOf("--output") + 1] === "json") {
+          appendCli(JSON.stringify({ tool: tool.id, target: targetArg, exit_code: res.code, summary: res.text.split("\n")[0] }, null, 2));
+        } else {
+          appendCli(res.text);
+        }
+        return;
+      }
+
+      appendCli(`Unknown command '${cmd}'. Run 'nyra --help' for usage.`, "warn");
+    }
+
+    function runCliPreset(cmd) {
+      switchMode("cli");
+      execCli(cmd);
+    }
+
+    function handleCliKey(e) {
+      const inp = document.getElementById("cli-input");
+      if (e.key === "Enter") {
+        const val = inp.value;
+        if (val.trim()) { cliHistory.unshift(val); historyIdx = -1; }
+        inp.value = "";
+        execCli(val);
+      } else if (e.key === "ArrowUp") {
+        if (historyIdx + 1 < cliHistory.length) { historyIdx++; inp.value = cliHistory[historyIdx]; }
+      } else if (e.key === "ArrowDown") {
+        if (historyIdx > 0) { historyIdx--; inp.value = cliHistory[historyIdx]; }
+        else { historyIdx = -1; inp.value = ""; }
+      }
+    }
+
+    function renderKnowledge() {
+      const q = document.getElementById("kb-search").value.trim().toLowerCase();
+      const grid = document.getElementById("kb-grid");
+      const items = KNOWLEDGE.filter(k => !q || k.id.includes(q) || k.title.toLowerCase().includes(q) || k.cmd.toLowerCase().includes(q) || k.cat.toLowerCase().includes(q));
+      grid.innerHTML = items.map(k => `
+        <div class="k-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:13px;color:var(--primary);">${k.title}</strong>
+            <span class="cat-pill">${k.cat}</span>
+          </div>
+          <div class="muted" style="font-size:11px;">${k.id}</div>
+          <div class="k-cmd">${k.cmd}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
+            <span class="muted" style="font-size:10px;">Offline reference only</span>
+            <button onclick="navigator.clipboard?.writeText(${JSON.stringify(k.cmd)})">Copy Command</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // Boot
+    renderToolList();
+    selectTool(TOOLS[0].id);
+    renderKnowledge();
+    appendCli("NYRA v0.1.0 Interactive Simulator ready. Type 'nyra --help' or click a preset above.", "muted");
+  </script>
+</body>
+</html>
