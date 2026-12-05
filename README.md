@@ -4,7 +4,7 @@
 
 **Your System. Your Tools. Anywhere.**
 
-![NYRA product cover — design mockup](assets/readme/cover.svg)
+![NYRA running in a Linux terminal with the Cyber Cyan theme](assets/readme/screenshots/cyber-cyan.png)
 
 ![Rust](https://img.shields.io/badge/Rust-CLI%20%26%20TUI-dea584?logo=rust)
 ![Ratatui](https://img.shields.io/badge/Ratatui-Terminal_UI-222222)
@@ -30,15 +30,23 @@ NYRA is a portable IT operations companion used from a USB drive or downloaded a
 
 Web Diagnostics and the custom-workflow CLI are implemented through the shared executor. The executable name is `nyra` (`nyra.exe` on Windows); future workflow templates and TUI workflow builder extensions are tracked in [docs/roadmap.md](docs/roadmap.md).
 
-## Product preview
+## Screenshots
 
-The cover and following concept previews use repository design mockups, not captures of a live terminal session:
+Captured from NYRA running in a Linux terminal at 113 × 32 columns and rows. The same tool browser is shown in each of the four built-in themes.
 
 | Cyber Cyan | Neo Tokyo |
 | :---: | :---: |
-| ![Cyber Cyan mockup](assets/mockups/nyra-cyber-cyan.png) | ![Neo Tokyo mockup](assets/mockups/nyra-neo-tokyo.png) |
+| ![Tool browser in Cyber Cyan](assets/readme/screenshots/cyber-cyan.png) | ![Tool browser in Neo Tokyo](assets/readme/screenshots/neo-tokyo.png) |
 | **Acid Grid** | **Crimson Noir** |
-| ![Acid Grid mockup](assets/mockups/nyra-acid-grid.png) | ![Crimson Noir mockup](assets/mockups/nyra-crimson-noir.png) |
+| ![Tool browser in Acid Grid](assets/readme/screenshots/acid-grid.png) | ![Tool browser in Crimson Noir](assets/readme/screenshots/crimson-noir.png) |
+
+### Offline command reference
+
+![NYRA offline command reference](assets/readme/screenshots/knowledge.png)
+
+### Appearance settings
+
+![NYRA appearance settings and theme preview](assets/readme/screenshots/appearance.png)
 
 ## Architecture
 
@@ -128,19 +136,6 @@ Start with the [end-to-end design](docs/end-to-end-design.md) for user journeys,
 ## License
 
 NYRA is distributed under the [MIT License](LICENSE).
-
-## Design previews — all four configurable themes
-
-![NYRA themes comparison](assets/mockups/nyra-four-themes.png)
-
-| Theme | Preview (PNG) | Editable concept (SVG) |
-|---|---|---|
-| Cyber Cyan | [View PNG](assets/mockups/nyra-cyber-cyan.png) | [Edit SVG](assets/mockups/nyra-cyber-cyan.svg) |
-| Neo Tokyo | [View PNG](assets/mockups/nyra-neo-tokyo.png) | [Edit SVG](assets/mockups/nyra-neo-tokyo.svg) |
-| Acid Grid | [View PNG](assets/mockups/nyra-acid-grid.png) | [Edit SVG](assets/mockups/nyra-acid-grid.svg) |
-| Crimson Noir | [View PNG](assets/mockups/nyra-crimson-noir.png) | [Edit SVG](assets/mockups/nyra-crimson-noir.svg) |
-
-These are **SVG-derived PNG concept previews** of a planned terminal UI, not captures of running code or the original chat-generated raster designs. See [image provenance](assets/mockups/ORIGINALS_NOTICE.md).
 
 ## Developer handoff
 
