@@ -334,7 +334,7 @@
     <!-- MODE 3: KNOWLEDGE BASE -->
     <section id="view-knowledge" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
       <div class="panel" style="padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
-        <input id="kb-search" class="search-box" style="max-width:420px;" placeholder="Search offline knowledge cards (e.g. port, disk, oracle, tls)..." oninput="renderKnowledge()" />
+        <input id="kb-search" class="search-box" style="max-width:420px;" placeholder="Search offline knowledge cards (e.g. port, files, oracle, tls, vmware)..." oninput="renderKnowledge()" />
         <span class="muted" style="font-size:11px;">Reference only — NYRA displays command text and never auto-executes it.</span>
       </div>
       <div id="kb-grid" class="cards-grid"></div>
@@ -520,6 +520,19 @@
       }
     }
 
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function copyKnowledge(id, btn) {
+      const item = KNOWLEDGE.find(x => x.id === id);
+      if (!item) return;
+      navigator.clipboard?.writeText(item.cmd);
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = prev; }, 1500);
+    }
+
     function renderKnowledge() {
       const q = document.getElementById("kb-search").value.trim().toLowerCase();
       const grid = document.getElementById("kb-grid");
@@ -527,14 +540,14 @@
       grid.innerHTML = items.map(k => `
         <div class="k-card">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:13px;color:var(--primary);">${k.title}</strong>
-            <span class="cat-pill">${k.cat}</span>
+            <strong style="font-size:13px;color:var(--primary);">${escapeHtml(k.title)}</strong>
+            <span class="cat-pill">${escapeHtml(k.cat)}</span>
           </div>
-          <div class="muted" style="font-size:11px;">${k.id}</div>
-          <div class="k-cmd">${k.cmd}</div>
+          <div class="muted" style="font-size:11px;">${escapeHtml(k.id)}</div>
+          <div class="k-cmd">${escapeHtml(k.cmd)}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:auto;">
             <span class="muted" style="font-size:10px;">Offline reference only</span>
-            <button onclick="navigator.clipboard?.writeText(${JSON.stringify(k.cmd)})">Copy Command</button>
+            <button type="button" onclick="copyKnowledge('${escapeHtml(k.id)}', this)">Copy Command</button>
           </div>
         </div>
       `).join("");
