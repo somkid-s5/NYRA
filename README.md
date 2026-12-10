@@ -122,13 +122,8 @@ Start with the [end-to-end design](docs/end-to-end-design.md) for user journeys,
 8. [Themes, animation and sound](docs/experience.md)
 9. [Portability and security](docs/portability-security.md)
 10. [Verification and release criteria](docs/testing-release.md)
-11. [AI agent skills](docs/agent-skills.md)
-12. [Design references + four editable TUI mockups](docs/design-references.md)
-13. [Codex Cloud handoff](docs/CODEX_START_HERE.md)
-14. [First Codex task: NYRA-001](docs/CODEX_TASK_001.md)
-15. [Agent working agreement](AGENTS.md)
-16. [Example configuration](examples/config.toml)
-17. [Example workflow definition](examples/web-unreachable.toml)
+11. [Example configuration](examples/config.toml)
+12. [Example workflow definition](examples/web-unreachable.toml)
 
 ## Baseline
 
@@ -143,10 +138,6 @@ Start with the [end-to-end design](docs/end-to-end-design.md) for user journeys,
 ## License
 
 NYRA is distributed under the [MIT License](LICENSE).
-
-## Developer handoff
-
-See [AGENTS.md](AGENTS.md) and the [roadmap](docs/roadmap.md) for current development boundaries. Historical Phase 0/1 starter tasks remain in the docs for traceability; they are not the current implementation status.
 
 ## Credits & boundaries
 
